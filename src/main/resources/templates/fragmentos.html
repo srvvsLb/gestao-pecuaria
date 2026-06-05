@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${titulo} + ' - Gestão Pecuária'">Gestão Pecuária</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav th:fragment="sidebar(paginaAtiva)">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>🐄</span> Gestão Pecuária
+    </div>
+    <nav class="sidebar-nav">
+      <a th:href="@{/}" th:classappend="${paginaAtiva == 'painel'} ? 'ativo'">
+        <span class="icon">📊</span><span>Painel</span>
+      </a>
+      <a th:href="@{/rebanho}" th:classappend="${paginaAtiva == 'rebanho'} ? 'ativo'">
+        <span class="icon">🐂</span><span>Rebanho</span>
+      </a>
+      <a th:href="@{/movimentacoes}" th:classappend="${paginaAtiva == 'movimentacoes'} ? 'ativo'">
+        <span class="icon">📋</span><span>Movimentações</span>
+      </a>
+      <a th:href="@{/vacinas}" th:classappend="${paginaAtiva == 'vacinas'} ? 'ativo'">
+        <span class="icon">💉</span><span>Vacinas</span>
+      </a>
+      <a th:href="@{/relatorio}" th:classappend="${paginaAtiva == 'relatorio'} ? 'ativo'">
+        <span class="icon">📈</span><span>Relatório</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">v1.0 · Centro META</div>
+  </aside>
+</nav>
+</body>
+</html>

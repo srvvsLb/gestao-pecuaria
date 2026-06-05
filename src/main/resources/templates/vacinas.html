@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: head('Vacinas')}"></head>
+<body>
+<div th:replace="~{fragmentos :: sidebar(${paginaAtiva})}"></div>
+<div class="main">
+  <h1 class="page-title">💉 Controle Sanitário</h1>
+  <p class="page-sub">Registro e acompanhamento de vacinações</p>
+
+  <div th:if="${sucesso}" class="alert alert-sucesso" th:text="${sucesso}"></div>
+
+  <div class="form-card">
+    <h3>➕ Registrar Vacinação</h3>
+    <form th:action="@{/vacinas/salvar}" method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome da Vacina *</label>
+          <input type="text" name="nomeVacina" required placeholder="Ex: Febre Aftosa, Brucelose"/>
+        </div>
+        <div class="form-group">
+          <label>Categoria Vacinada *</label>
+          <select name="categoria" required>
+            <option value="">Selecione</option>
+            <option value="Todos">Todos</option>
+            <option>Boi</option><option>Vaca</option><option>Bezerro</option>
+            <option>Bezerra</option><option>Novilha</option><option>Garrota</option>
+            <option>Touro</option><option>Reprodutor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data de Aplicação *</label>
+          <input type="date" name="dataAplicacao" required/>
+        </div>
+        <div class="form-group">
+          <label>Próxima Dose</label>
+          <input type="date" name="proximaDose"/>
+        </div>
+        <div class="form-group">
+          <label>Qtd. Animais Vacinados *</label>
+          <input type="number" name="quantidadeAnimais" min="1" required placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label>Proprietário</label>
+          <input type="text" name="proprietario" list="listProps" placeholder="Nome do proprietário"/>
+          <datalist id="listProps">
+            <option th:each="p : ${proprietarios}" th:value="${p}"></option>
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>Responsável / Veterinário</label>
+          <input type="text" name="responsavel" placeholder="Nome do responsável"/>
+        </div>
+        <div class="form-group form-full">
+          <label>Observações</label>
+          <textarea name="observacoes" rows="2" placeholder="Lote do produto, fabricante..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">💾 Registrar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header">
+      <h3>Histórico de Vacinações (<span th:text="${vacinas.size()}">0</span>)</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Vacina</th><th>Categoria</th><th>Aplicação</th><th>Próxima Dose</th>
+          <th>Qtd</th><th>Proprietário</th><th>Responsável</th><th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:if="${vacinas.isEmpty()}">
+          <td class="empty-row" colspan="8">Nenhuma vacinação registrada ainda.</td>
+        </tr>
+        <tr th:each="v : ${vacinas}">
+          <td th:text="${v.nomeVacina}"></td>
+          <td th:text="${v.categoria}"></td>
+          <td th:text="${#temporals.format(v.dataAplicacao,'dd/MM/yyyy')}"></td>
+          <td>
+            <span th:if="${v.proximaDose != null}"
+              th:classappend="${v.proximaDose.isBefore(#temporals.createToday().plusDays(30))} ? 'badge badge-saida' : ''"
+              th:text="${#temporals.format(v.proximaDose,'dd/MM/yyyy')}"></span>
+            <span th:if="${v.proximaDose == null}">-</span>
+          </td>
+          <td th:text="${v.quantidadeAnimais}"></td>
+          <td th:text="${v.proprietario != null ? v.proprietario : '-'}"></td>
+          <td th:text="${v.responsavel != null ? v.responsavel : '-'}"></td>
+          <td>
+            <form th:action="@{/vacinas/remover/{id}(id=${v.id})}" method="post"
+                  onsubmit="return confirm('Remover este registro?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

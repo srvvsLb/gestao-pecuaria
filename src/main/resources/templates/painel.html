@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: head('Painel')}"></head>
+<body>
+<div th:replace="~{fragmentos :: sidebar(${paginaAtiva})}"></div>
+<div class="main">
+  <h1 class="page-title">📊 Painel</h1>
+  <p class="page-sub">Resumo geral do rebanho</p>
+
+  <div th:if="${sucesso}" class="alert alert-sucesso" th:text="${sucesso}"></div>
+
+  <!-- Cards principais -->
+  <div class="cards-grid">
+    <div class="card verde">
+      <div class="card-label">Total Rebanho</div>
+      <div class="card-value" th:text="${totalRebanho}">0</div>
+      <div class="card-sub">animais ativos</div>
+    </div>
+    <div class="card verde">
+      <div class="card-label">Entradas (mês)</div>
+      <div class="card-value" th:text="${entradasMes}">0</div>
+      <div class="card-sub">compras + nascimentos</div>
+    </div>
+    <div class="card vermelho">
+      <div class="card-label">Saídas (mês)</div>
+      <div class="card-value" th:text="${saidasMes}">0</div>
+      <div class="card-sub">vendas + mortes</div>
+    </div>
+    <div class="card marrom">
+      <div class="card-label">Receita (mês)</div>
+      <div class="card-value" th:text="'R$' + ${#numbers.formatDecimal(financeiro.receita, 1, 0)}">R$0</div>
+      <div class="card-sub">vendas realizadas</div>
+    </div>
+    <div class="card azul">
+      <div class="card-label">Saldo (mês)</div>
+      <div class="card-value" th:text="'R$' + ${#numbers.formatDecimal(financeiro.saldo, 1, 0)}">R$0</div>
+      <div class="card-sub">receita - gastos</div>
+    </div>
+  </div>
+
+  <!-- Estoque por categoria -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h3>🐂 Estoque por Categoria</h3>
+      <a th:href="@{/movimentacoes}" class="btn btn-primary btn-sm">+ Registrar Movimentação</a>
+    </div>
+    <div style="padding:20px;">
+      <div class="estoque-grid">
+        <div class="estoque-item" th:each="entry : ${estoque}">
+          <div class="cat" th:text="${entry.key}">Cat</div>
+          <div class="qtd" th:text="${entry.value > 0 ? entry.value : 0}">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertas de vacinas -->
+  <div th:if="${!vacinasAlerta.isEmpty()}" class="alert alert-alerta">
+    ⚠️ <strong th:text="${vacinasAlerta.size()}">0</strong> vacina(s) com próxima dose nos próximos 30 dias.
+    <a th:href="@{/vacinas}" style="color:inherit;font-weight:700;margin-left:8px;">Ver →</a>
+  </div>
+
+  <!-- Últimas movimentações -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h3>📋 Últimas Movimentações</h3>
+      <a th:href="@{/movimentacoes}" class="btn btn-ghost btn-sm">Ver todas</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th><th>Tipo</th><th>Categoria</th><th>Qtd</th><th>Proprietário</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:if="${ultimasMovs.isEmpty()}">
+          <td class="empty-row" colspan="5">Nenhuma movimentação registrada ainda.</td>
+        </tr>
+        <tr th:each="m : ${ultimasMovs}">
+          <td th:text="${#temporals.format(m.data,'dd/MM/yyyy')}"></td>
+          <td>
+            <span class="badge"
+              th:classappend="${m.tipo == 'ENTRADA'} ? 'badge-entrada' :
+                              (${m.tipo == 'SAIDA'} ? 'badge-saida' :
+                              (${m.tipo == 'NASCIMENTO'} ? 'badge-nascimento' : 'badge-morte'))"
+              th:text="${m.tipo}"></span>
+          </td>
+          <td th:text="${m.categoria}"></td>
+          <td th:text="${m.quantidade}"></td>
+          <td th:text="${m.proprietario}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

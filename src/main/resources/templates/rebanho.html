@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: head('Rebanho')}"></head>
+<body>
+<div th:replace="~{fragmentos :: sidebar(${paginaAtiva})}"></div>
+<div class="main">
+  <h1 class="page-title">🐂 Rebanho</h1>
+  <p class="page-sub">Cadastro individual de animais</p>
+
+  <div th:if="${sucesso}" class="alert alert-sucesso" th:text="${sucesso}"></div>
+
+  <!-- Formulário Cadastro -->
+  <div class="form-card">
+    <h3>➕ Cadastrar Novo Animal</h3>
+    <form th:action="@{/rebanho/salvar}" method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome / ID do Animal *</label>
+          <input type="text" name="nomeOuId" required placeholder="Ex: Estrela, #001"/>
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select name="categoria" required>
+            <option value="">Selecione</option>
+            <option>Boi</option><option>Vaca</option><option>Bezerro</option>
+            <option>Bezerra</option><option>Novilha</option><option>Garrota</option>
+            <option>Touro</option><option>Reprodutor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sexo *</label>
+          <select name="sexo" required>
+            <option value="">Selecione</option>
+            <option value="M">Macho</option>
+            <option value="F">Fêmea</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Proprietário *</label>
+          <input type="text" name="proprietario" required placeholder="Nome do proprietário"/>
+        </div>
+        <div class="form-group">
+          <label>Data de Nascimento</label>
+          <input type="date" name="dataNascimento"/>
+        </div>
+        <div class="form-group">
+          <label>Mãe</label>
+          <input type="text" name="mae" placeholder="Nome/ID da mãe"/>
+        </div>
+        <div class="form-group">
+          <label>Fazenda</label>
+          <input type="text" name="fazenda" placeholder="Nome da fazenda"/>
+        </div>
+        <div class="form-group">
+          <label>Situação</label>
+          <select name="situacao">
+            <option value="Ativo">Ativo</option>
+            <option value="Vendido">Vendido</option>
+            <option value="Morto">Morto</option>
+            <option value="Transferido">Transferido</option>
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Observações</label>
+          <textarea name="observacoes" rows="2" placeholder="Observações adicionais..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">💾 Cadastrar Animal</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filtros -->
+  <div class="form-card" style="padding:16px 24px;">
+    <form method="get" th:action="@{/rebanho}">
+      <div class="filtros">
+        <div class="form-group">
+          <label>Buscar por nome</label>
+          <input type="text" name="nome" th:value="${filtroNome}" placeholder="Nome ou ID"/>
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select name="categoria">
+            <option value="">Todas</option>
+            <option th:each="c : ${ {'Boi','Vaca','Bezerro','Bezerra','Novilha','Garrota','Touro','Reprodutor'} }"
+                    th:value="${c}" th:text="${c}" th:selected="${c == filtroCategoria}"></option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Situação</label>
+          <select name="situacao">
+            <option value="">Todas</option>
+            <option th:each="s : ${ {'Ativo','Vendido','Morto','Transferido'} }"
+                    th:value="${s}" th:text="${s}" th:selected="${s == filtroSituacao}"></option>
+          </select>
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn btn-primary">🔍 Filtrar</button>
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label>&nbsp;</label>
+          <a th:href="@{/rebanho}" class="btn btn-ghost">✕ Limpar</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h3>Lista de Animais (<span th:text="${animais.size()}">0</span>)</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Nome/ID</th><th>Categoria</th><th>Sexo</th><th>Proprietário</th>
+          <th>Nascimento</th><th>Fazenda</th><th>Situação</th><th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:if="${animais.isEmpty()}">
+          <td class="empty-row" colspan="8">Nenhum animal cadastrado. Use o formulário acima.</td>
+        </tr>
+        <tr th:each="a : ${animais}">
+          <td th:text="${a.nomeOuId}"></td>
+          <td th:text="${a.categoria}"></td>
+          <td th:text="${a.sexo == 'M' ? 'Macho' : 'Fêmea'}"></td>
+          <td th:text="${a.proprietario}"></td>
+          <td th:text="${a.dataNascimento != null ? #temporals.format(a.dataNascimento,'dd/MM/yyyy') : '-'}"></td>
+          <td th:text="${a.fazenda != null ? a.fazenda : '-'}"></td>
+          <td>
+            <span class="badge"
+              th:classappend="${a.situacao == 'Ativo'} ? 'badge-ativo' :
+                              (${a.situacao == 'Vendido'} ? 'badge-vendido' : 'badge-morto')"
+              th:text="${a.situacao}"></span>
+          </td>
+          <td>
+            <form th:action="@{/rebanho/remover/{id}(id=${a.id})}" method="post"
+                  onsubmit="return confirm('Remover este animal?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: head('Movimentações')}"></head>
+<body>
+<div th:replace="~{fragmentos :: sidebar(${paginaAtiva})}"></div>
+<div class="main">
+  <h1 class="page-title">📋 Movimentações</h1>
+  <p class="page-sub">Registre entradas, saídas, nascimentos e mortes</p>
+
+  <div th:if="${sucesso}" class="alert alert-sucesso" th:text="${sucesso}"></div>
+
+  <!-- Formulário -->
+  <div class="form-card">
+    <h3>➕ Registrar Movimentação</h3>
+    <form th:action="@{/movimentacoes/registrar}" method="post" id="formMov">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tipo *</label>
+          <select name="tipo" id="tipoSelect" required onchange="mostrarCampos()">
+            <option value="">Selecione</option>
+            <option value="ENTRADA">🟢 Entrada (Compra)</option>
+            <option value="SAIDA">🔴 Saída (Venda)</option>
+            <option value="NASCIMENTO">🔵 Nascimento</option>
+            <option value="MORTE">⚫ Morte</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data *</label>
+          <input type="date" name="data" required th:value="${#temporals.format(#temporals.createNow(),'yyyy-MM-dd')}"/>
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select name="categoria" required>
+            <option value="">Selecione</option>
+            <option>Boi</option><option>Vaca</option><option>Bezerro</option>
+            <option>Bezerra</option><option>Novilha</option><option>Garrota</option>
+            <option>Touro</option><option>Reprodutor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sexo *</label>
+          <select name="sexo" required>
+            <option value="">Selecione</option>
+            <option value="M">Macho</option>
+            <option value="F">Fêmea</option>
+            <option value="Misto">Misto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantidade *</label>
+          <input type="number" name="quantidade" min="1" required placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label>Proprietário *</label>
+          <input type="text" name="proprietario" required list="listProps" placeholder="Nome do proprietário"/>
+          <datalist id="listProps">
+            <option th:each="p : ${proprietarios}" th:value="${p}"></option>
+          </datalist>
+        </div>
+
+        <!-- Campos específicos de ENTRADA -->
+        <div class="form-group" id="campoVendedor" style="display:none;">
+          <label>Vendedor</label>
+          <input type="text" name="vendedor" placeholder="De quem comprou"/>
+        </div>
+        <!-- Campos específicos de SAIDA -->
+        <div class="form-group" id="campoComprador" style="display:none;">
+          <label>Comprador</label>
+          <input type="text" name="comprador" placeholder="Para quem vendeu"/>
+        </div>
+        <!-- Valor para ENTRADA e SAIDA -->
+        <div class="form-group" id="campoValor" style="display:none;">
+          <label>Valor Total (R$)</label>
+          <input type="number" name="valorTotal" step="0.01" min="0" placeholder="0,00"/>
+        </div>
+        <!-- Mãe para NASCIMENTO -->
+        <div class="form-group" id="campoMae" style="display:none;">
+          <label>Mãe</label>
+          <input type="text" name="mae" placeholder="Nome/ID da mãe"/>
+        </div>
+        <!-- Causa para MORTE -->
+        <div class="form-group" id="campoCausa" style="display:none;">
+          <label>Causa</label>
+          <input type="text" name="causa" placeholder="Ex: Doença, Acidente"/>
+        </div>
+
+        <div class="form-group form-full">
+          <label>Observações</label>
+          <textarea name="observacoes" rows="2" placeholder="Informações adicionais..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">💾 Registrar</button>
+        <button type="reset" class="btn btn-ghost" onclick="ocultarCampos()">✕ Limpar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabela -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h3>Histórico de Movimentações (<span th:text="${movimentacoes.size()}">0</span>)</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th><th>Tipo</th><th>Categoria</th><th>Sexo</th>
+          <th>Qtd</th><th>Proprietário</th><th>Valor (R$)</th><th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:if="${movimentacoes.isEmpty()}">
+          <td class="empty-row" colspan="8">Nenhuma movimentação registrada ainda.</td>
+        </tr>
+        <tr th:each="m : ${movimentacoes}">
+          <td th:text="${#temporals.format(m.data,'dd/MM/yyyy')}"></td>
+          <td>
+            <span class="badge"
+              th:classappend="${m.tipo == 'ENTRADA'} ? 'badge-entrada' :
+                              (${m.tipo == 'SAIDA'} ? 'badge-saida' :
+                              (${m.tipo == 'NASCIMENTO'} ? 'badge-nascimento' : 'badge-morte'))"
+              th:text="${m.tipo}"></span>
+          </td>
+          <td th:text="${m.categoria}"></td>
+          <td th:text="${m.sexo}"></td>
+          <td th:text="${m.quantidade}"></td>
+          <td th:text="${m.proprietario}"></td>
+          <td th:text="${m.valorFinanceiro != 0.0 ? 'R$ ' + #numbers.formatDecimal(m.valorFinanceiro,1,'POINT',2,'COMMA') : '-'}"></td>
+          <td>
+            <form th:action="@{/movimentacoes/remover/{id}(id=${m.id})}" method="post"
+                  onsubmit="return confirm('Remover esta movimentação?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+function mostrarCampos() {
+  const tipo = document.getElementById('tipoSelect').value;
+  document.getElementById('campoVendedor').style.display = tipo === 'ENTRADA' ? 'flex' : 'none';
+  document.getElementById('campoComprador').style.display = tipo === 'SAIDA' ? 'flex' : 'none';
+  document.getElementById('campoValor').style.display = (tipo === 'ENTRADA' || tipo === 'SAIDA') ? 'flex' : 'none';
+  document.getElementById('campoMae').style.display = tipo === 'NASCIMENTO' ? 'flex' : 'none';
+  document.getElementById('campoCausa').style.display = tipo === 'MORTE' ? 'flex' : 'none';
+}
+function ocultarCampos() {
+  ['campoVendedor','campoComprador','campoValor','campoMae','campoCausa']
+    .forEach(id => document.getElementById(id).style.display = 'none');
+}
+</script>
+</body>
+</html>
